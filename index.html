@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jose Troya - Portafolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #130526;
+            --bg-electric: #2e0a59;
+            --panel: #1b0a33;
+            --panel-hover: #250f45;
+            --line: #6d28d9;
+            --line-bright: #c084fc;
+            --accent-proy: #22d3ee;
+            --accent-prac: #f472b6;
+            --text: #f5f3ff;
+            --muted: #c4b5fd;
+            --shadow: 6px 6px 0px #090214;
+            --font-pixel: 'Silkscreen', monospace;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(168, 85, 247, 0.32), transparent 42%),
+                radial-gradient(circle at 88% 82%, rgba(192, 132, 252, 0.22), transparent 45%),
+                linear-gradient(180deg, #1e073b 0%, var(--bg-electric) 50%, #140529 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .layout {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 36px 20px 64px;
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* Columna izquierda: perfil y controles */
+        .sidebar {
+            position: sticky;
+            top: 28px;
+            background: rgba(27, 10, 51, 0.94);
+            border: 3px solid var(--line-bright);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .brand-mark {
+            font-family: var(--font-pixel);
+            font-size: 0.72rem;
+            color: var(--accent-proy);
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--line);
+            padding-bottom: 10px;
+        }
+
+        .profile h1 {
+            font-family: var(--font-pixel);
+            font-size: 1.45rem;
+            line-height: 1.3;
+            color: var(--text);
+            text-shadow: 3px 3px 0px #4c1d95;
+            margin-bottom: 8px;
+        }
+
+        .profile-role {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .summary-list {
+            display: grid;
+            gap: 8px;
+            border-top: 2px dashed var(--line);
+            border-bottom: 2px dashed var(--line);
+            padding: 14px 0;
+            font-size: 0.82rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-value {
+            font-family: var(--font-pixel);
+            font-size: 0.8rem;
+            color: var(--text);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-family: var(--font-pixel);
+            font-size: 0.65rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .filter-btn {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-align: left;
+            padding: 9px 12px;
+            background: #140529;
+            color: var(--muted);
+            border: 2px solid var(--line);
+            cursor: pointer;
+            transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+        }
+
+        .filter-btn:hover {
+            color: var(--text);
+            border-color: var(--line-bright);
+        }
+
+        .filter-btn.active {
+            background: var(--line-bright);
+            color: #130526;
+            border-color: #f5f3ff;
+            box-shadow: 3px 3px 0px #090214;
+        }
+
+        .profile-link {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            font-family: var(--font-pixel);
+            font-size: 0.68rem;
+            color: #130526;
+            background: var(--accent-proy);
+            border: 2px solid #cffafe;
+            padding: 10px 14px;
+            box-shadow: 4px 4px 0px #090214;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .profile-link:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #090214;
+        }
+
+        /* Columna derecha: listado horizontal */
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .content-header {
+            background: rgba(27, 10, 51, 0.94);
+            border: 3px solid var(--line);
+            box-shadow: var(--shadow);
+            padding: 18px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .content-header h2 {
+            font-family: var(--font-pixel);
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .content-header span {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .item-card {
+            background: rgba(27, 10, 51, 0.94);
+            border: 3px solid var(--line);
+            border-left-width: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px 22px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 18px;
+            align-items: center;
+            transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+        }
+
+        .item-card.proyecto {
+            border-left-color: var(--accent-proy);
+        }
+
+        .item-card.practica {
+            border-left-color: var(--accent-prac);
+        }
+
+        .item-card:hover {
+            transform: translate(-2px, -2px);
+            background: var(--panel-hover);
+            border-color: var(--line-bright);
+        }
+
+        .item-card.proyecto:hover {
+            border-left-color: var(--accent-proy);
+        }
+
+        .item-card.practica:hover {
+            border-left-color: var(--accent-prac);
+        }
+
+        .item-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            font-family: var(--font-pixel);
+            font-size: 0.58rem;
+            padding: 3px 8px;
+            text-transform: uppercase;
+            border: 2px solid;
+        }
+
+        .badge.proyecto {
+            color: #082f49;
+            background: var(--accent-proy);
+            border-color: #cffafe;
+        }
+
+        .badge.practica {
+            color: #4a044e;
+            background: var(--accent-prac);
+            border-color: #fce7f3;
+        }
+
+        .technology {
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        .item-card h3 {
+            font-family: var(--font-pixel);
+            font-size: 0.94rem;
+            color: var(--text);
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+
+        .item-card p {
+            font-size: 0.86rem;
+            color: var(--muted);
+            max-width: 60ch;
+        }
+
+        .repo-link {
+            font-family: var(--font-pixel);
+            font-size: 0.65rem;
+            text-decoration: none;
+            color: var(--text);
+            background: #3b0764;
+            border: 2px solid var(--line-bright);
+            padding: 11px 16px;
+            box-shadow: 4px 4px 0px #090214;
+            white-space: nowrap;
+            transition: background 0.12s ease, transform 0.08s ease;
+        }
+
+        .repo-link:hover {
+            background: #581c87;
+            transform: translate(-1px, -1px);
+        }
+
+        .repo-link:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #090214;
+        }
+
+        footer {
+            margin-top: 8px;
+            padding-top: 14px;
+            border-top: 2px dashed var(--line);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        footer a {
+            color: var(--accent-proy);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 860px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .item-card {
+                grid-template-columns: 1fr;
+            }
+
+            .repo-link {
+                text-align: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand-mark">JoseTroya-coder</div>
+
+            <div class="profile">
+                <h1>Jose Troya</h1>
+                <p class="profile-role">Estudiante de Ingenieria en Ciencias de la Computacion</p>
+            </div>
+
+            <div class="summary-list">
+                <div class="summary-row">
+                    <span>Proyectos</span>
+                    <span class="summary-value" id="count-proyectos">0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Practicas</span>
+                    <span class="summary-value" id="count-practicas">0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Total de repositorios</span>
+                    <span class="summary-value" id="count-total">0</span>
+                </div>
+            </div>
+
+            <div class="filter-group" role="group" aria-label="Filtrar contenido">
+                <span class="filter-label">Categoria</span>
+                <button class="filter-btn active" type="button" data-filter="todos">Mostrar todos</button>
+                <button class="filter-btn" type="button" data-filter="proyecto">Proyectos</button>
+                <button class="filter-btn" type="button" data-filter="practica">Practicas</button>
+            </div>
+
+            <a class="profile-link" href="https://github.com/JoseTroya-coder" target="_blank" rel="noopener">Perfil de GitHub</a>
+        </aside>
+
+        <main class="content">
+            <header class="content-header">
+                <h2>Proyectos y Practicas</h2>
+                <span id="showing-label">Mostrando todos los repositorios</span>
+            </header>
+
+            <section class="items-list" id="items-list"></section>
+
+            <footer>
+                <span>2026 - Creado por Jose Troya</span>
+                <a href="https://github.com/JoseTroya-coder" target="_blank" rel="noopener">github.com/JoseTroya-coder</a>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const REPOSITORIOS = [
+            {
+                tipo: "proyecto",
+                titulo: "Arquidiocesis",
+                descripcion: "Asistencia en creacion de sistema simulador de gestion de una arquidiocesis.",
+                tecnologia: "Java",
+                url: "https://github.com/jvit04/Proyecto_bd_Arquidiocesis.git"
+            },
+            {
+                tipo: "proyecto",
+                titulo: "Shoal Feast",
+                descripcion: "Juego incremental realizado como proyecto de semestre.",
+                tecnologia: "Unity 2D",
+                url: "https://github.com/jBrito2002/Shoal-Feast.git"
+            },
+            {
+                tipo: "proyecto",
+                titulo: "Gestion Laboratorios de Computacion",
+                descripcion: "Sistema de gestion para un laboratorio de computacion.",
+                tecnologia: "Python",
+                url: "https://github.com/JoseTroya-coder/Gestion-CompuLabs.git"
+            },
+	    {
+		tipo: "proyecto",
+		titulo: "Sistema de Solicitudes Estudiantiles UEES",
+		descripcion: "Colaboracion en creacion de Sistema de Solicitudes Estudiantiles para Universidad de Especialidades Espiritu Santo.",
+		tecnologia: "Laravel Blade, PHP, Prolog y SQLite",
+		url: "https://github.com/sandbox-lab-david/proyecto-integrador.git"
+	    },
+            {
+                tipo: "practica",
+                titulo: "Unity 2D y 3D",
+                descripcion: "Practica de uso de Unity 2D y 3D.",
+                tecnologia: "Unity",
+                url: "https://github.com/JoseTroya-coder/ProyectoUnity.git"
+            },
+            {
+                tipo: "practica",
+                titulo: "Prolog",
+                descripcion: "Practica de uso de Prolog.",
+                tecnologia: "Prolog",
+                url: "https://github.com/JoseTroya-coder/LenguajesProgramacionAct1.git"
+            },
+            {
+                tipo: "practica",
+                titulo: "Android Studio",
+                descripcion: "Practica de uso de Android Studio.",
+                tecnologia: "Android Studio",
+                url: "https://github.com/JoseTroya-coder/LenguajesProgramacionAndroidStudio.git"
+            },
+            {
+                tipo: "practica",
+                titulo: "Laravel Blade",
+                descripcion: "Practica de uso de Laravel Blade.",
+                tecnologia: "Laravel Blade",
+                url: "https://github.com/JoseTroya-coder/LenguajesProgramacionLaravel.git"
+            }
+        ];
+
+        const listContainer = document.getElementById("items-list");
+        const showingLabel = document.getElementById("showing-label");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+
+        function updateCounts() {
+            const totalProyectos = REPOSITORIOS.filter(r => r.tipo === "proyecto").length;
+            const totalPracticas = REPOSITORIOS.filter(r => r.tipo === "practica").length;
+            document.getElementById("count-proyectos").textContent = totalProyectos;
+            document.getElementById("count-practicas").textContent = totalPracticas;
+            document.getElementById("count-total").textContent = REPOSITORIOS.length;
+        }
+
+        function renderList(filter) {
+            const filtered = filter === "todos"
+                ? REPOSITORIOS
+                : REPOSITORIOS.filter(r => r.tipo === filter);
+
+            if (filter === "todos") {
+                showingLabel.textContent = "Mostrando todos los repositorios";
+            } else if (filter === "proyecto") {
+                showingLabel.textContent = "Mostrando unicamente proyectos";
+            } else {
+                showingLabel.textContent = "Mostrando unicamente practicas";
+            }
+
+            listContainer.innerHTML = filtered.map(item => `
+                <article class="item-card ${item.tipo}">
+                    <div>
+                        <div class="item-meta">
+                            <span class="badge ${item.tipo}">${item.tipo === "proyecto" ? "Proyecto" : "Practica"}</span>
+                            <span class="technology">${item.tecnologia}</span>
+                        </div>
+                        <h3>${item.titulo}</h3>
+                        <p>${item.descripcion}</p>
+                    </div>
+                    <a class="repo-link" href="${item.url}" target="_blank" rel="noopener">Ver repositorio</a>
+                </article>
+            `).join("");
+        }
+
+        filterButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                filterButtons.forEach(btn => btn.classList.remove("active"));
+                button.classList.add("active");
+                renderList(button.dataset.filter);
+            });
+        });
+
+        updateCounts();
+        renderList("todos");
+
+        // Fondo animado: reticula en movimiento, particulas pixel y rayos violeta
+        const canvas = document.getElementById("bg-canvas");
+        const ctx = canvas.getContext("2d");
+        let w = 0;
+        let h = 0;
+        let gridOffset = 0;
+
+        function resizeCanvas() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const sparkColors = ["#c084fc", "#a855f7", "#e879f9", "#d8b4fe"];
+        const sparks = Array.from({ length: 32 }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            size: Math.random() < 0.7 ? 3 : 5,
+            vy: -0.22 - Math.random() * 0.4,
+            vx: (Math.random() - 0.5) * 0.16,
+            color: sparkColors[Math.floor(Math.random() * sparkColors.length)],
+            alpha: 0.2 + Math.random() * 0.45
+        }));
+
+        let bolts = [];
+        let flashAlpha = 0;
+        let nextBoltAt = performance.now() + 1800;
+
+        function buildBoltSegment(startX, startY, endY, segments, spread) {
+            const pts = [{ x: startX, y: startY }];
+            const stepY = (endY - startY) / segments;
+            let cx = startX;
+            let cy = startY;
+
+            for (let i = 1; i < segments; i++) {
+                cx += (Math.random() - 0.5) * spread;
+                cy += stepY;
+                pts.push({ x: cx, y: cy });
+            }
+
+            pts.push({ x: cx + (Math.random() - 0.5) * (spread * 0.6), y: endY });
+            return pts;
+        }
+
+        function spawnLightning() {
+            const startX = w * (0.1 + Math.random() * 0.8);
+            const endY = h * (0.55 + Math.random() * 0.45);
+            const mainPath = buildBoltSegment(startX, 0, endY, 14, 70);
+            const branches = [];
+
+            for (let i = 3; i < mainPath.length - 3; i++) {
+                if (Math.random() < 0.35) {
+                    const p = mainPath[i];
+                    const dir = Math.random() < 0.5 ? -1 : 1;
+                    const branchLen = 60 + Math.random() * 110;
+                    const branchPts = [{ x: p.x, y: p.y }];
+                    let bx = p.x;
+                    let by = p.y;
+                    const subSegs = 4;
+                    for (let s = 1; s <= subSegs; s++) {
+                        bx += dir * (12 + Math.random() * 24);
+                        by += branchLen / subSegs;
+                        branchPts.push({ x: bx, y: by });
+                    }
+                    branches.push(branchPts);
+                }
+            }
+
+            bolts.push({
+                mainPath,
+                branches,
+                life: 1,
+                decay: 0.045 + Math.random() * 0.025
+            });
+
+            flashAlpha = 0.14;
+            nextBoltAt = performance.now() + 3500 + Math.random() * 3500;
+        }
+
+        function drawPolyline(pts, strokeStyle, lineWidth, alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = "square";
+            ctx.lineJoin = "miter";
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) {
+                ctx.lineTo(pts[i].x, pts[i].y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function animate(now) {
+            ctx.clearRect(0, 0, w, h);
+
+            // Reticula en desplazamiento suave
+            const gridSize = 40;
+            gridOffset = (gridOffset + 0.25) % gridSize;
+            ctx.strokeStyle = "rgba(192, 132, 252, 0.07)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += gridSize) {
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+            }
+            for (let y = -gridSize + gridOffset; y <= h; y += gridSize) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+
+            // Particulas pixel art flotando
+            for (const s of sparks) {
+                s.x += s.vx;
+                s.y += s.vy;
+                if (s.y < -8) {
+                    s.y = h + 8;
+                    s.x = Math.random() * w;
+                }
+                if (s.x < -8) s.x = w + 8;
+                if (s.x > w + 8) s.x = -8;
+                ctx.globalAlpha = s.alpha;
+                ctx.fillStyle = s.color;
+                ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
+            }
+            ctx.globalAlpha = 1;
+
+            // Destello suave cuando cae un rayo
+            if (flashAlpha > 0.002) {
+                ctx.fillStyle = `rgba(192, 132, 252, ${flashAlpha.toFixed(3)})`;
+                ctx.fillRect(0, 0, w, h);
+                flashAlpha *= 0.86;
+            }
+
+            // Generar rayos de forma aleatoria
+            if (now >= nextBoltAt) {
+                spawnLightning();
+            }
+
+            // Dibujar rayos violeta activos
+            for (let i = bolts.length - 1; i >= 0; i--) {
+                const bolt = bolts[i];
+                drawPolyline(bolt.mainPath, "#9333ea", 9, bolt.life * 0.35);
+                drawPolyline(bolt.mainPath, "#c084fc", 4, bolt.life * 0.8);
+                drawPolyline(bolt.mainPath, "#f5d0fe", 1.8, bolt.life);
+
+                for (const branch of bolt.branches) {
+                    drawPolyline(branch, "#9333ea", 5, bolt.life * 0.3);
+                    drawPolyline(branch, "#e879f9", 1.8, bolt.life * 0.85);
+                }
+
+                bolt.life -= bolt.decay;
+                if (bolt.life <= 0) {
+                    bolts.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
